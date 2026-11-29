@@ -1,7 +1,7 @@
 import unittest
 
 from cache import TTLCache
-from clima import ServicoClima
+from clima import ServicoClima, descrever_condicao
 
 
 class FalsoBuscador:
@@ -49,6 +49,12 @@ class ClimaTest(unittest.TestCase):
         servico = ServicoClima(TTLCache(60), buscar=FalsoBuscador())
         with self.assertRaises(ValueError):
             servico.clima_atual("   ")
+
+    def test_descricao_do_codigo_wmo(self):
+        self.assertEqual(descrever_condicao(0), "céu limpo")
+        self.assertEqual(descrever_condicao(95), "trovoada")
+        self.assertEqual(descrever_condicao(12345), "indisponível")
+        self.assertEqual(descrever_condicao(None), "indisponível")
 
     def test_cidade_inexistente(self):
         servico = ServicoClima(TTLCache(60), buscar=lambda url: {"results": []})
